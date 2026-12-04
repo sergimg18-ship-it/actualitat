@@ -55,7 +55,9 @@ CAPCALERA = """<!doctype html>
 <body>
 """
 
-PEU = """<script>
+MARCA_PEU = "<!-- APP_MOBIL -->"
+PEU = MARCA_PEU + """
+<script>
 /* app del mòbil: color de la barra segons el tema triat i funcionament sense connexió */
 (function () {
   var arrel = document.documentElement;
@@ -106,6 +108,8 @@ def contingut(text):
             falla("la pàgina té <html> però no <body>")
         t = t[baix.index(">", i) + 1:]
         t = re.sub(r"(?is)\s*</body>\s*(</html>\s*)?$", "", t)
+    if MARCA_PEU in t:
+        t = t[:t.index(MARCA_PEU)]
     return t.strip("\n") + "\n"
 
 
@@ -223,7 +227,8 @@ def copia_actiu(nom, fitxer):
         r = subprocess.run(["node", "--check", t.name], capture_output=True, text=True)
         os.unlink(t.name)
         if r.returncode != 0:
-            linia = (r.stderr.strip().splitlines() or ["error de sintaxi"])[-1]
+            linies = r.stderr.strip().splitlines()
+            linia = next((l for l in linies if "Error" in l), linies[0] if linies else "error de sintaxi")
             print("REBUTJAT %s: %s" % (nom, linia))
             sys.exit(2)
     desti = os.path.join(ARREL, nom)
