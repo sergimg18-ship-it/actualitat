@@ -1,0 +1,377 @@
+/* Actualitat Diària · almanac.css
+   Format «Almanac»: el full del dia d'un calendari de bloc (data, Lluna i estació) al costat
+   d'una columna de lectura. Dues tintes, com els almanacs impresos, i el color reservat a la
+   pestanya de cada secció. inici.js activa aquest full d'estil o disseny.css, mai tots dos. */
+:root{
+  color-scheme:light;
+  /* color: paper de boira, tinta blau marí, vermell de festiu i una tinta per secció */
+  --fons:#eceff2; --paper:#fbfcfd; --tinta:#14202e; --tinta2:#3a4958; --tinta3:#5b6a7c;
+  --ratlla:#d2d9e0; --ratlla2:#a9b4c0; --festa:#cf3319;
+  --sci:#b3215b; --tec:#5540c4; --esp:#0e60b6; --spi:#0a7a56; --alt:#96600a; --acc:#96600a;
+  --ombra:0 1px 0 rgba(20,32,46,.05),0 14px 30px -20px rgba(20,32,46,.4);
+  /* tipografia: la parella dels impresos de fa un segle, una Clarendon per als titulars i les
+     xifres i una gòtica de pal sec per al text */
+  --f-titol:"Besley",Clarendon,Rockwell,Georgia,serif;
+  --f-text:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;
+  /* disposició: full de calendari fix de 292px a l'esquerra i columna de lectura de 740px */
+  --barra:52px; --escala:1;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--fons:#0c131c;--paper:#131c28;--tinta:#e7ecf2;--tinta2:#b5c0cd;--tinta3:#8a98aa;--ratlla:#223040;--ratlla2:#3a4d63;--festa:#ff7b5e;--sci:#ff88b6;--tec:#ad9dff;--esp:#72b8ff;--spi:#5ad8a8;--alt:#efb656;--acc:#efb656;--ombra:0 1px 0 rgba(0,0,0,.35),0 16px 32px -18px rgba(0,0,0,.85)}}
+:root[data-theme="dark"]{color-scheme:dark;--fons:#0c131c;--paper:#131c28;--tinta:#e7ecf2;--tinta2:#b5c0cd;--tinta3:#8a98aa;--ratlla:#223040;--ratlla2:#3a4d63;--festa:#ff7b5e;--sci:#ff88b6;--tec:#ad9dff;--esp:#72b8ff;--spi:#5ad8a8;--alt:#efb656;--acc:#efb656;--ombra:0 1px 0 rgba(0,0,0,.35),0 16px 32px -18px rgba(0,0,0,.85)}
+:root[data-mida="0"]{--escala:.92}
+:root[data-mida="2"]{--escala:1.1}
+:root[data-mida="3"]{--escala:1.22}
+
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barra) + 18px + env(safe-area-inset-top,0px))}
+body{background:var(--fons);color:var(--tinta);font-family:var(--f-text);font-weight:400;font-size:17px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;padding-bottom:84px;position:relative}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--fons)}
+a{color:inherit}
+em{font-style:italic}
+strong{font-weight:700}
+button{font:inherit;color:inherit}
+svg{display:block}
+::selection{background:color-mix(in srgb,var(--esp) 28%,transparent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px;border-radius:4px}
+
+/* peces que només fan servir els formats clàssics */
+.cel,.aura,.ico,.wm,.florit,.orn,.dades,.btn-tot,.brand,.sec-head .dot,.updated .live,.plega{display:none}
+#btn-format,.btn-refresca-cap{display:none!important}
+
+/* ---------- pàgina: una columna, i a partir de 1080px full de calendari + lectura ---------- */
+body{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,740px) minmax(16px,1fr)}
+body>*{grid-column:2;min-width:0}
+body>.topbar{grid-column:1/-1}
+@media (min-width:1080px){
+  body{grid-template-columns:minmax(24px,1fr) 292px 52px minmax(0,740px) minmax(24px,1fr)}
+  body>*{grid-column:4}
+  body>.topbar{grid-column:1/-1}
+  body>header.masthead{grid-column:2;grid-row:2/span 5;align-self:start;position:sticky;top:calc(var(--barra) + env(safe-area-inset-top,0px));
+    max-height:calc(100vh - var(--barra) - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none;padding-bottom:28px}
+  body>header.masthead::-webkit-scrollbar{display:none}
+}
+
+/* ---------- barra superior ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--fons) 90%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--ratlla)}
+.topbar .wrap{display:flex;align-items:center;gap:8px;min-height:var(--barra);max-width:1132px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.topnav{display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:-10px}
+.topnav::-webkit-scrollbar{display:none}
+@media (max-width:1079px){.topnav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:22px}}
+.topnav a{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:6px;font-size:14.5px;font-weight:500;line-height:1.2;
+  color:var(--tinta2);text-decoration:none;white-space:nowrap}
+.topnav a i{flex:none;width:8px;height:8px;border-radius:50%}
+.topnav a:hover{background:color-mix(in srgb,var(--tinta) 7%,transparent);color:var(--tinta)}
+.topnav a.actiu{color:var(--tinta);border-radius:0;box-shadow:inset 0 -2px 0 var(--tinta)}
+.topnav a.actiu:hover{background:transparent}
+.topnav a.buit{opacity:.4;pointer-events:none}
+.btn-format,.btn-theme{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 12px;
+  border:1px solid var(--ratlla2);border-radius:6px;background:transparent;color:var(--tinta);font-size:14.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.btn-theme{width:36px;padding:0}
+.btn-format svg,.btn-theme svg{flex:none;width:18px;height:18px}
+.btn-format svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn-theme svg circle{fill:none;stroke:currentColor;stroke-width:1.6}
+.btn-theme svg path{fill:currentColor}
+.btn-format:hover,.btn-theme:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent)}
+.topbar .btn-refresca{background:var(--tinta);border-color:var(--tinta);color:var(--fons)}
+.topbar .btn-refresca:hover{background:color-mix(in srgb,var(--tinta) 84%,var(--fons))}
+@media (max-width:860px){
+  .topbar .btn-refresca .fmt-nom{display:none}
+  .topbar .btn-refresca{width:36px;padding:0}
+  .topbar .btn-aspecte{padding:0 10px 0 8px}
+}
+@media (min-width:1080px){
+  .topbar .wrap{padding-left:24px;padding-right:24px}
+  .topnav{margin-left:334px}
+  .topbar .btn-refresca{display:none}   /* el botó gran ja és sempre a la vista, al full de calendari */
+}
+
+/* ---------- full de calendari ---------- */
+header.masthead{padding-top:18px;text-align:left}
+header.masthead h1{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 16px;border-radius:7px 7px 0 0;background:var(--tinta);color:var(--fons);
+  font-family:var(--f-titol);font-weight:800;font-size:16.5px;line-height:1.1;letter-spacing:.005em}
+/* els dos forats de l'enquadernació */
+header.masthead h1::before{content:"";flex:none;width:32px;height:10px;
+  background:radial-gradient(circle at 5px 5px,var(--fons) 4.4px,transparent 5px),radial-gradient(circle at 27px 5px,var(--fons) 4.4px,transparent 5px)}
+.tagline,.updated{padding:10px 16px;background:var(--paper);border:1px solid var(--ratlla);border-top:0;font-size:14.5px;color:var(--tinta2)}
+.amb-full .tagline,.amb-full .updated{display:none}
+.full-cal{position:relative;background:var(--paper);border:1px solid var(--ratlla);border-top:0;border-radius:0 0 7px 7px;box-shadow:var(--ombra);transform-origin:50% 0}
+/* vores dels fulls de reserva que encara queden a sota */
+.full-cal::before,.full-cal::after{content:"";position:absolute;top:100%;left:7px;right:7px;height:5px;background:var(--paper);border:1px solid var(--ratlla);border-top:0;border-radius:0 0 5px 5px}
+.full-cal::after{top:calc(100% + 5px);left:14px;right:14px}
+.full-cal[data-queden="0"]::before,.full-cal[data-queden="0"]::after,.full-cal[data-queden="1"]::after{display:none}
+.fc-data{padding:16px 18px 14px}
+.fc-set{font-family:var(--f-titol);font-style:italic;font-weight:500;font-size:21px;line-height:1.15;color:var(--tinta2)}
+.fc-num{font-family:var(--f-titol);font-weight:900;font-size:136px;line-height:.88;letter-spacing:-.035em;font-variant-numeric:lining-nums;margin:4px 0 8px -5px}
+.festiu .fc-num{color:var(--festa)}
+.fc-mes{font-weight:600;font-size:17px;line-height:1.2}
+.fc-avis{margin-top:8px;font-size:13.5px;line-height:1.4;color:var(--festa)}
+.fc-alm{list-style:none;display:grid;gap:9px;padding:12px 18px;border-top:1px solid var(--ratlla)}
+.fc-alm li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.4;color:var(--tinta2)}
+.alm-g svg{width:20px;height:20px;fill:none;stroke:var(--tinta);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.alm-g .lluna-llum{fill:var(--tinta);stroke:none}
+.fc-full{display:grid;gap:10px;padding:13px 18px 17px;border-top:1px solid var(--ratlla)}
+.fc-quin{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-size:14px;color:var(--tinta2)}
+.fc-quin strong{font-family:var(--f-titol);font-weight:800;font-size:17px;color:var(--tinta)}
+.btn-gira{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:6px;
+  background:var(--tinta);color:var(--fons);font-weight:700;font-size:15.5px;line-height:1.2;cursor:pointer}
+.btn-gira svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s ease}
+.btn-gira:hover{background:color-mix(in srgb,var(--tinta) 84%,var(--fons))}
+.btn-gira:hover svg{transform:rotate(60deg)}
+.fc-nota{font-size:13.5px;line-height:1.4;color:var(--tinta3)}
+.fc-prog{height:4px;border-radius:2px;background:var(--ratlla);overflow:hidden}
+.fc-prog span{display:block;height:100%;width:0;border-radius:2px;background:var(--tinta);transition:width .4s ease}
+.fc-llegides{margin-top:-4px;font-size:13.5px;color:var(--tinta3);font-variant-numeric:tabular-nums}
+.eines{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px}
+.eines button,.eina-desades{display:inline-flex;align-items:center;height:34px;padding:0 11px;border:1px solid var(--ratlla2);border-radius:6px;background:transparent;
+  color:var(--tinta);font-size:14px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
+.eines button:hover,.eina-desades:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent)}
+.eines button:disabled{opacity:.38;cursor:default;background:transparent}
+.eines button[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--fons)}
+.eina-mida{display:inline-flex}
+.eina-mida button:first-child{border-radius:6px 0 0 6px}
+.eina-mida button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+/* en pantalles estretes el full es posa apaïsat: la data a l'esquerra i l'almanac a la dreta */
+@media (max-width:1079px){
+  .full-cal{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .fc-data{padding:14px 20px 12px 18px}
+  .fc-num{font-size:104px}
+  .fc-alm{align-content:center;border-top:0;border-left:1px solid var(--ratlla);padding:14px 18px}
+  .fc-full{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px 18px}
+  .fc-full .btn-gira{grid-column:2;grid-row:1/span 3}
+  .fc-nota{grid-column:1}
+  .eines{margin-top:18px}
+}
+@media (max-width:560px){
+  .full-cal{display:block}
+  .fc-data{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:12px 16px}
+  .fc-num{grid-row:1/span 2;font-size:76px;margin:0 0 0 -3px}
+  .fc-set{align-self:end;font-size:19px}
+  .fc-mes{align-self:start;font-size:16px}
+  .fc-avis{grid-column:1/-1}
+  .fc-alm{border-left:0;border-top:1px solid var(--ratlla);padding:11px 16px}
+  .fc-full{display:grid;grid-template-columns:minmax(0,1fr);padding:12px 16px 15px}
+  .fc-full .btn-gira{grid-column:1;grid-row:auto}
+}
+
+/* ---------- columna de lectura ---------- */
+main,.fi-full,.desades{font-size:calc(17px*var(--escala))}
+main{padding-top:26px;transition:opacity .18s ease}
+main.canviant{opacity:.15}
+@media (min-width:1080px){main{padding-top:25px}}
+.pic svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+
+/* destacat */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding-bottom:26px;border-bottom:1px solid var(--ratlla2);scroll-margin-top:calc(var(--barra) + 18px)}
+.hero>*{grid-column:1/-1;min-width:0}
+.hero .pic{grid-column:1;display:flex;gap:7px;color:var(--alt)}
+.hero .pic svg{width:26px;height:26px}
+.hero .pic-2{opacity:.6}
+.hero .kicker{grid-column:2;font-weight:700;font-size:.9em;line-height:1.2;color:var(--alt)}
+.hero h2{margin:14px 0 14px;font-family:var(--f-titol);font-weight:800;font-size:clamp(1.8em,1.05em + 2.7vw,2.75em);line-height:1.07;letter-spacing:-.018em;text-wrap:balance}
+.hero p{max-width:66ch;font-size:1.06em;line-height:1.6;color:var(--tinta2)}
+.hero .meta{margin-top:16px}
+
+/* en 10 segons */
+.tldr{padding:22px 0 4px}
+.tldr h2{margin-bottom:12px;font-family:var(--f-titol);font-weight:800;font-size:1.2em;line-height:1.2}
+.tldr ul{list-style:none;display:grid;gap:14px 26px}
+.tldr li{padding-top:10px;border-top:2px solid var(--tinta);font-size:.9em;line-height:1.5;color:var(--tinta2)}
+@media (min-width:720px){.tldr ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* seccions */
+section{margin-top:46px;scroll-margin-top:calc(var(--barra) + 18px)}
+.sci{--sec:var(--sci)}.tec{--sec:var(--tec)}.esp{--sec:var(--esp)}.spi{--sec:var(--spi)}
+.sec-head{display:flex;align-items:center;gap:12px;padding-bottom:11px;border-bottom:2px solid var(--sec,var(--tinta))}
+.sec-pic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sec,var(--tinta));color:var(--fons)}
+.sec-pic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sec-head h2{flex:1 1 auto;min-width:0;font-family:var(--f-titol);font-weight:800;font-size:1.62em;line-height:1.1;letter-spacing:-.012em;text-wrap:balance}
+.sec-head .count{flex:none;font-size:.82em;color:var(--tinta3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* notícies: pictograma al marge, titular, resum, per què importa i font */
+.grid{display:block}
+article{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;padding:22px 0 16px;border-bottom:1px solid var(--ratlla)}
+article>*{grid-column:2;min-width:0}
+article>.pic{grid-column:1;grid-row:1/span 4;align-self:start;display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--sec,var(--tinta))}
+article .pic-1{box-sizing:content-box;width:22px;height:22px;padding:8px;border:1.5px solid currentColor;border-radius:50%}
+article .pic-2{width:17px;height:17px;opacity:.7}
+article h3{margin-bottom:8px;font-family:var(--f-titol);font-weight:700;font-size:1.3em;line-height:1.2;letter-spacing:-.006em;text-wrap:balance}
+article h3 a{color:var(--tinta);text-decoration:none}
+article h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--sec,var(--tinta))}
+article p{max-width:66ch;font-size:.97em;line-height:1.58;color:var(--tinta2)}
+article p.why{margin-top:10px;padding-left:12px;border-left:2px solid var(--sec,var(--tinta));font-size:.93em;line-height:1.52;color:var(--tinta)}
+article p.why strong{color:var(--sec,var(--tinta))}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:10px;min-height:34px;font-size:.82em;line-height:1.3;color:var(--tinta3)}
+.chip{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta a{min-width:0;color:var(--tinta2);font-weight:600;text-decoration:underline;text-decoration-color:var(--ratlla2);text-underline-offset:3px;overflow-wrap:anywhere}
+.meta a:hover{color:var(--tinta);text-decoration-color:currentColor}
+.accions{display:inline-flex;gap:2px;margin-left:auto}
+.acc{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:var(--tinta3);cursor:pointer}
+.acc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.acc:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta)}
+.acc[aria-pressed="true"]{color:var(--tinta)}
+.acc-desa[aria-pressed="true"] svg{fill:currentColor}
+.acc-vist[aria-pressed="true"] svg circle{fill:currentColor}
+.acc-vist[aria-pressed="true"] svg path{stroke:var(--fons)}
+article.llegit.passat h3 a{color:var(--tinta3)}
+@media (max-width:640px){
+  article{grid-template-columns:34px minmax(0,1fr);column-gap:12px;padding:20px 0 14px}
+  article>p,article>.meta{grid-column:1/-1}
+  article>.pic{grid-row:1}
+  article .pic-1{width:20px;height:20px;padding:6px}
+  article .pic-2{display:none}
+  article h3{align-self:center;margin-bottom:0;font-size:1.2em}
+  article h3+p{margin-top:10px}
+  [data-vista="titulars"] article>p{grid-column:1/-1}
+}
+
+/* vista de només titulars: cada notícia és una fila que es desplega */
+[data-vista="titulars"] article{grid-template-columns:34px minmax(0,1fr) 34px;column-gap:12px;align-items:center;padding:11px 0 9px;cursor:pointer}
+[data-vista="titulars"] article>.pic{grid-row:1/span 2}
+[data-vista="titulars"] article .pic-1{width:20px;height:20px;padding:6px}
+[data-vista="titulars"] article .pic-2{display:none}
+[data-vista="titulars"] article h3{margin-bottom:0;font-size:1.08em}
+[data-vista="titulars"] article>p{display:none;grid-column:2/-1}
+[data-vista="titulars"] article>.meta{grid-column:2;margin-top:0}
+[data-vista="titulars"] article.obert>p{display:block;margin-top:8px}
+[data-vista="titulars"] article .plega{grid-column:3;grid-row:1;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:var(--tinta3);cursor:pointer}
+[data-vista="titulars"] article .plega svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+[data-vista="titulars"] article .plega:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta)}
+[data-vista="titulars"] article.obert .plega svg{transform:rotate(180deg)}
+
+/* peu del full: la línia de punts és per on s'arrenca */
+.fi-full{display:grid;justify-items:start;gap:10px;margin-top:44px;padding:22px 0 4px;border-top:2px dashed var(--ratlla2)}
+.fi-text{font-family:var(--f-titol);font-weight:800;font-size:1.2em;line-height:1.2}
+.fi-full .btn-gira{width:auto;padding:8px 20px}
+.fi-nota{font-size:.88em;color:var(--tinta3)}
+
+/* notícies desades */
+.desades{margin-top:46px}
+.llista-desades{list-style:none}
+.llista-desades li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--ratlla)}
+.llista-desades a{font-family:var(--f-titol);font-weight:700;font-size:1.06em;line-height:1.25;text-decoration:none;text-wrap:balance}
+.llista-desades a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.dd-meta{grid-column:1;margin-top:3px;font-size:.8em;color:var(--tinta3)}
+.dd-treu{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:var(--tinta3);cursor:pointer}
+.dd-treu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dd-treu:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent);color:var(--tinta)}
+.desades .nota{margin-top:10px;font-size:.8em;color:var(--tinta3)}
+
+/* ---------- peu, tornar a dalt i avisos ---------- */
+footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--ratlla);font-size:13.5px;line-height:1.5;color:var(--tinta3)}
+footer p+p{margin-top:4px}
+.totop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;place-items:center;
+  width:42px;height:42px;border:1px solid var(--ratlla2);border-radius:6px;background:var(--paper);color:var(--tinta);box-shadow:var(--ombra);text-decoration:none}
+.totop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* només surt quan ja s'ha baixat una mica (disseny.js posa «baixat» a l'arrel) */
+.totop{opacity:0;pointer-events:none;transition:opacity .2s ease}
+.baixat .totop{opacity:1;pointer-events:auto}
+.fmt-avis{position:fixed;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:60;width:fit-content;max-width:calc(100% - 32px);margin:0 auto;
+  padding:10px 16px;border-radius:6px;background:var(--tinta);color:var(--fons);font-size:14.5px;font-weight:600;line-height:1.3;text-align:center;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.fmt-avis.on{opacity:1;transform:translateY(0)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- preguntes a Claude ----------
+   Les peces les crea disseny.js i només es veuen quan l'arrel porta «amb-xat», és a dir, quan
+   la pàgina pot consultar Claude. Primer, les tintes i mides del panell en aquest format i la
+   barra de sota el full de calendari, que només té l'Almanac. */
+:root{--x-paper:var(--paper);--x-fons:var(--fons);--x-tinta:var(--tinta);--x-tinta2:var(--tinta2);--x-tinta3:var(--tinta3);--x-ratlla:var(--ratlla);--x-ratlla2:var(--ratlla2);
+  --x-accent:var(--festa);--x-avis:var(--festa);--x-ft:var(--f-titol);--x-fb:var(--f-text);--x-fort:700;--x-radi:7px;--x-radi2:6px;
+  --x-mida:calc(15.5px*var(--escala));--x-lh:1.55;--x-cap:17px;--x-pm:1.08em;--x-ombra:0 1px 0 rgba(0,0,0,.06),0 20px 48px -18px rgba(0,0,0,.5)}
+.amb-xat .xat-barra{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:24px;padding:8px 12px;border:1px solid var(--ratlla2);border-radius:6px;background:var(--paper);
+  color:var(--tinta3);font-size:15px;line-height:1.3;text-align:left;cursor:text}
+.xat-barra svg{flex:none;width:21px;height:21px;fill:none;stroke:var(--tinta);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.xat-barra:hover{border-color:var(--tinta);color:var(--tinta2)}
+.amb-xat .xat-barra+.eines{margin-top:12px}
+@media (max-width:1079px){.amb-xat .xat-barra{margin-top:18px}}
+/* la capçalera del panell porta els dos forats de l'enquadernació, com el full de calendari */
+.xat-cap::before{content:"";flex:none;width:32px;height:10px;margin-right:4px;background:radial-gradient(circle at 5px 5px,var(--paper) 4.4px,transparent 5px),radial-gradient(circle at 27px 5px,var(--paper) 4.4px,transparent 5px)}
+/* ---- regles comunes del panell de preguntes: són idèntiques a almanac.css i a disseny.css;
+   si se'n toca una, s'ha de tocar a tots dos fulls d'estil ---- */
+.acc-xat,.xat-llanca,.xat-barra{display:none}
+.amb-xat .acc-xat{display:grid}
+.acc-xat.amb-fil{color:var(--x-tinta)}
+.acc-xat.amb-fil svg path:first-child{fill:color-mix(in srgb,var(--x-tinta) 16%,transparent)}
+.amb-xat body{padding-bottom:128px}
+/* botó flotant: sempre a mà, a sobre del de tornar a dalt */
+.amb-xat .xat-llanca{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:46px;height:46px;padding:0 12px;border:0;border-radius:var(--x-radi2);background:var(--x-tinta);color:var(--x-paper);font-family:var(--x-fb);font-size:15px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:var(--x-ombra)}
+.xat-llanca svg{flex:none;display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xat-llanca span{display:none}
+.xat-llanca.nou::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--x-accent);box-shadow:0 0 0 2px var(--x-paper)}
+@media (min-width:720px){.amb-xat .xat-llanca{padding:0 16px 0 13px}.xat-llanca span{display:inline}}
+.amb-xat .totop{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.xat-obert .xat-llanca,.xat-obert .totop{display:none}
+/* panell: flotant a baix a la dreta; en pantalles estretes puja des de baix i ocupa tota l'amplada */
+.xat{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;
+  width:min(430px,calc(100vw - 32px));height:min(640px,calc(100vh - 96px));border:1px solid var(--x-ratlla2);border-radius:var(--x-radi);background:var(--x-paper);color:var(--x-tinta);
+  box-shadow:var(--x-ombra);overflow:hidden;font-size:var(--x-mida);line-height:var(--x-lh);text-align:left;animation:xat-entra .18s ease}
+@keyframes xat-entra{from{transform:translateY(12px)}}
+.xat:focus{outline:0}
+.xat>*{flex:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.xat button{font-family:var(--x-fb)}
+.xat svg{display:block}
+.xat-cap{display:flex;align-items:center;gap:4px;min-height:48px;padding-top:6px;padding-bottom:6px;background:var(--x-tinta);color:var(--x-paper)}
+.xat-cap h2{flex:1 1 auto;min-width:0;font-family:var(--x-ft);font-weight:800;font-size:var(--x-cap);line-height:1.15;letter-spacing:0;color:inherit}
+.xat-cap button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 9px;border:0;border-radius:var(--x-radi2);background:transparent;color:inherit;font-size:13.5px;font-weight:600;line-height:1;cursor:pointer}
+.xat-cap button:hover{background:color-mix(in srgb,var(--x-paper) 18%,transparent)}
+.xat-cap button:focus-visible{outline:2px solid var(--x-paper);outline-offset:-2px}
+.xat-cap svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.xat-tanca{margin-right:-7px}
+.xat-sobre{display:flex;align-items:center;gap:10px;padding-top:9px;padding-bottom:9px;border-bottom:1px solid var(--x-ratlla);font-size:.88em;line-height:1.35;color:var(--x-tinta3)}
+.xat-sobre p{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xat-sobre strong{font-weight:var(--x-fort);color:var(--x-tinta)}
+.xat-tot{flex:none;height:30px;padding:0 10px;border:1px solid var(--x-ratlla2);border-radius:var(--x-radi2);background:transparent;color:var(--x-tinta);font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.xat-tot:hover,.xat-idea:hover,.xat-re:hover,.xat-llegeix:hover{background:color-mix(in srgb,var(--x-tinta) 8%,transparent)}
+/* què té Claude d'aquesta notícia: només el resum o també l'article (el botó només surt a l'app d'escriptori) */
+.xat-font{display:flex;align-items:center;gap:10px;min-height:42px;padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--x-ratlla);background:color-mix(in srgb,var(--x-tinta) 4%,transparent);font-size:.88em;line-height:1.35;color:var(--x-tinta2)}
+.xat-font-t{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.xat-font-t span{margin-right:3px}
+.xat-font.llegit .xat-font-t{color:var(--x-tinta)}
+.xat-font.error .xat-font-t{color:var(--x-avis)}
+.xat-llegeix{flex:none;min-height:30px;padding:4px 10px;border:1px solid var(--x-ratlla2);border-radius:var(--x-radi2);background:var(--x-paper);color:var(--x-tinta);font-size:13px;font-weight:600;line-height:1.15;cursor:pointer}
+/* conversa: la pregunta, com un titular sota un filet; la resposta, text corrent */
+.xat-fil{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-top:14px;padding-bottom:16px}
+.xat-fil>*{flex:none}
+.xat-fil:focus-visible{outline:2px solid var(--x-tinta);outline-offset:-2px}
+.xat-intro{color:var(--x-tinta2)}
+.xat-idees{display:flex;flex-wrap:wrap;gap:8px}
+.xat-idea,.xat-re{min-height:34px;padding:6px 11px;border:1px solid var(--x-ratlla2);border-radius:var(--x-radi2);background:transparent;color:var(--x-tinta);font-size:max(13px,.9em);font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.xat-p{margin-top:8px;padding-top:11px;border-top:2px solid var(--x-tinta);font-family:var(--x-ft);font-weight:700;font-size:var(--x-pm);line-height:1.28;color:var(--x-tinta);white-space:pre-wrap;overflow-wrap:anywhere}
+.xat-fil>.xat-p:first-child{margin-top:0}
+.xat-r{display:grid;gap:9px;color:var(--x-tinta2);overflow-wrap:anywhere}
+.xat-r>*{min-width:0}
+.xat-r strong,.xat-r .xat-t{font-weight:var(--x-fort);color:var(--x-tinta)}
+.xat-r em{font-style:italic;font-weight:inherit;color:inherit}
+.xat-r ul,.xat-r ol{display:grid;gap:5px;padding-left:1.3em}
+.xat-r code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.xat-r a{color:var(--x-tinta);text-decoration:underline;text-underline-offset:3px}
+.xat-estat{display:flex;align-items:center;gap:5px;color:var(--x-tinta3);font-size:.94em}
+.xat-estat span{margin-right:3px}
+.xat-estat i,.xat-font-t i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:xat-punt 1.2s ease-in-out infinite}
+.xat-estat i:nth-of-type(2),.xat-font-t i:nth-of-type(2){animation-delay:.2s}
+.xat-estat i:nth-of-type(3),.xat-font-t i:nth-of-type(3){animation-delay:.4s}
+@keyframes xat-punt{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.xat-avis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.92em;line-height:1.4;color:var(--x-avis)}
+.xat-avis.suau{color:var(--x-tinta3)}
+.xat-form{display:flex;align-items:flex-end;gap:8px;padding-top:10px;padding-bottom:8px;border-top:1px solid var(--x-ratlla)}
+.xat-form textarea{flex:1 1 auto;min-width:0;height:44px;min-height:44px;max-height:132px;padding:10px 12px;border:1px solid var(--x-ratlla2);border-radius:var(--x-radi2);background:var(--x-fons);color:var(--x-tinta);
+  font:inherit;font-size:max(16px,1em);line-height:1.4;resize:none}
+.xat-form textarea::placeholder{color:var(--x-tinta3);opacity:1}
+.xat-form textarea:focus-visible{outline:2px solid var(--x-tinta);outline-offset:1px}
+.xat-envia{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--x-radi2);background:var(--x-tinta);color:var(--x-paper);cursor:pointer}
+.xat-envia svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xat-envia.atura svg{fill:currentColor;stroke:none}
+.xat-nota{padding-bottom:10px;font-size:max(12px,.78em);line-height:1.4;color:var(--x-tinta3)}
+.xat-amagat{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:640px){
+  .xat{left:0;right:0;bottom:0;width:auto;height:min(80vh,640px);height:min(80dvh,640px);border-width:1px 0 0;border-radius:var(--x-radi) var(--x-radi) 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+}
