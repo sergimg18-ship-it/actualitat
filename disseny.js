@@ -1279,7 +1279,7 @@
      A l'app d'escriptori de Claude, a més, la pàgina pot demanar al navegador de l'app (capacitat
      «mcp», servidor host:claude_browser) que obri l'article d'una notícia i n'extregui el text,
      perquè Claude respongui amb l'article sencer i no només amb el resum. */
-  var xat = { demana: null, mcp: null, fils: {}, articles: {}, clau: "", pendent: null, segueix: false, panell: null, llanca: null, origen: null };
+  var xat = { demana: null, fora: false, mcp: null, fils: {}, articles: {}, clau: "", pendent: null, segueix: false, panell: null, llanca: null, origen: null };
   var NAVEGADOR = "host:claude_browser", MAX_ARTICLE = 24000;
   function normes(ambArticle) {
     return "Com has de respondre:\n" +
@@ -1427,7 +1427,9 @@
     c.textContent = "";
     c.setAttribute("aria-busy", f.ocupat ? "true" : "false");
     if (!f.torns.length) {
-      c.appendChild(crea("p", "xat-intro", xat.clau ?
+      c.appendChild(crea("p", "xat-intro", xat.fora ? (xat.clau ?
+        "Tria o escriu una pregunta sobre aquesta notícia: s'obrirà una conversa nova a Claude amb el resum i l'enllaç a punt." :
+        "Tria o escriu una pregunta sobre les notícies d'avui: s'obrirà una conversa nova a Claude amb els titulars a punt. Per parlar només d'una, prem la bafarada que hi ha al peu de cada notícia.") : xat.clau ?
         "Pregunta el que vulguis sobre aquesta notícia: Claude ja en té " + (articleLlegit(xat.clau) ? "l'article." : "el resum.") :
         "Pregunta el que vulguis sobre les notícies d'avui. Per parlar només d'una, prem la bafarada que hi ha al peu de cada notícia."));
       var idees = crea("div", "xat-idees");
@@ -1520,10 +1522,36 @@
   function pregunta(text) {
     var f = filActual();
     text = String(text || "").trim();
+    if (xat.fora) return text ? obreClaude(text.slice(0, 2000)) : false;
     if (!text || f.ocupat || !xat.demana) return false;
     f.torns.push({ role: "user", content: text.slice(0, 2000) });
     crida(f);
     pintaBotonsXat();
+    return true;
+  }
+  /* fora de Claude (l'app del mòbil) la pàgina no pot parlar amb Claude: la pregunta s'obre en una conversa
+     nova de Claude, amb la notícia (o els titulars del full) i l'enllaç ja escrits */
+  function obreClaude(text) {
+    var una = fitxaDe(xat.clau), fs = fitxes().filter(function (x) { return x.full === actual; });
+    var quan = pla($("header.masthead .updated strong")) || (dataEd.getDate() + " de " + MESOS[dataEd.getMonth()] + " de " + dataEd.getFullYear());
+    var t = "Estic llegint «Actualitat Diària», un resum diari de notícies en català (edició de " + quan + "). Respon en català, clar i directe.\n\n";
+    if (una) {
+      t += "Tinc una pregunta sobre aquesta notícia. Si pots, obre l'enllaç i llegeix l'article sencer abans de respondre.\n\n" +
+        textFitxa(una) + "\nEnllaç: " + una.u + "\n\nPregunta: " + text;
+    } else {
+      var dest = fs.filter(function (x) { return x.s === "dest"; })[0];
+      var llista = fs.map(function (x) { return "- «" + x.t + "»" + etiqueta(x) + (x.f ? " (" + x.f + ")" : ""); }).join("\n");
+      if (llista.length > 2600) llista = llista.slice(0, 2600) + "…";
+      t += "Tinc una pregunta sobre les notícies d'avui. L'edició sencera, amb els resums i els enllaços, és a " + location.href.split("#")[0] + "\n\n" +
+        (dest ? "Destacat del dia:\n" + textFitxa(dest) + "\nEnllaç: " + dest.u + "\n\n" : "") +
+        "Titulars:\n" + llista + "\n\nPregunta: " + text;
+    }
+    var a = D.createElement("a");
+    a.href = "https://claude.ai/new?q=" + encodeURIComponent(t);
+    a.target = "_blank"; a.rel = "noopener";
+    D.body.appendChild(a); a.click(); D.body.removeChild(a);
+    tancaXat();
+    avisa("La pregunta s'obre a Claude.");
     return true;
   }
   /* torna a fer l'última pregunta; si havia quedat una resposta a mitges, la descarta */
@@ -1597,6 +1625,7 @@
     else if (a.estat === "llegint") t.innerHTML = "<span>Obrint l'article al navegador de l'app</span><i></i><i></i><i></i>";
     else if (a.estat === "llegit") t.textContent = "Claude ha llegit " + (a.tallat ? "el principi de l'article" : "l'article sencer") + " (" + a.paraules.toLocaleString("ca") + " paraules).";
     else t.textContent = a.t;
+    if (xat.fora) { $(".xat-nota", xat.panell).textContent = "La resposta arriba a l'app o al web de Claude, amb el teu compte: allà Claude pot obrir l'enllaç i llegir l'article sencer."; return; }
     $(".xat-nota", xat.panell).textContent = (articleLlegit(xat.clau) ?
       "Claude respon amb el resum i amb el text de l'article d'aquesta notícia." :
       "Claude respon a partir dels resums d'aquesta pàgina, no dels articles sencers.") + " Cada pregunta gasta ús del teu compte de Claude.";
@@ -1770,7 +1799,17 @@
   /* la capacitat arriba una mica després de carregar la pàgina, o no arriba (null): llavors no es munta res */
   function iniciaXat() {
     var c = window.claude;
-    if (!c || typeof c.use !== "function") return;
+    if (!c || typeof c.use !== "function") {
+      /* fora de Claude: els mateixos botons, però la pregunta s'obre a Claude (vegeu obreClaude) */
+      if (!c && !/claude|anthropic/i.test(location.hostname)) {
+        xat.fora = true;
+        xat.demana = function () {};
+        muntaXat();
+        var neteja0 = $(".xat-neteja", xat.panell); if (neteja0) neteja0.hidden = true;
+        var envia0 = $(".xat-envia", xat.panell); if (envia0) envia0.title = "Obre la pregunta a Claude";
+      }
+      return;
+    }
     try {
       Promise.resolve(c.use("sample")).then(function (s) {
         if (typeof s !== "function") return;
